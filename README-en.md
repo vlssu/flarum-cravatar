@@ -14,10 +14,10 @@ Modified from [ianm/gravatar](https://discuss.flarum.org/d/27930-gravatar).
 
 | Extension version | Supported Flarum version |
 | --- | --- |
-| `1.x` | Flarum 2.0+ |
+| `2.x` | Flarum 2.0+ |
 | `0.3.x` and below | Flarum 1.x |
 
-Upgrading from `0.3.x` to `1.x` is a major version change that follows the Flarum 1.x to 2.0 upgrade.
+Upgrading from `0.3.x` to `2.x` is a major version change that follows the Flarum 1.x to 2.0 upgrade.
 
 ### Features
 
