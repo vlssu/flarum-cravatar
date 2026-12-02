@@ -51,8 +51,10 @@ class GetCravatarImageController implements RequestHandlerInterface
         }
 
         $id = (int) $request->getAttribute('id');
+        $size = (int) ($request->getQueryParams()['s'] ?? Cravatar::SIZES[1]);
+        $size = max(1, min(2048, $size));
 
-        $cravatarurl = $this->cravatar->getRemote($id);
+        $cravatarurl = $this->cravatar->getRemote($id, $size);
 
         $client = new Client();
 

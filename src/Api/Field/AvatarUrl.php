@@ -11,8 +11,8 @@
 
 namespace Vlssu\Cravatar\Api\Field;
 
+use Flarum\Api\Schema\Str;
 use Flarum\User\User;
-use Tobyz\JsonApiServer\Schema\Field\Attribute;
 use Vlssu\Cravatar\Cravatar;
 
 /**
@@ -26,7 +26,7 @@ class AvatarUrl
     ) {
     }
 
-    public function __invoke(Attribute $field): Attribute
+    public function __invoke(Str $field): Str
     {
         return $field->get(function (User $user) {
             if ($this->cravatar->shouldUseFor($user)) {
@@ -36,7 +36,7 @@ class AvatarUrl
             // Fall back to the uploaded avatar, or to whatever avatar driver the
             // forum is using (null when there is none). The `avatar_url`
             // accessor of the user model handles both cases.
-            return $user->getAttribute('avatar_url');
+            return $user->avatar_url;
         });
     }
 }

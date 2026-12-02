@@ -11,14 +11,14 @@
 
 namespace Vlssu\Cravatar\Api\Field;
 
+use Flarum\Api\Schema\Str;
 use Flarum\User\User;
-use Tobyz\JsonApiServer\Schema\Field\Attribute;
 use Vlssu\Cravatar\Cravatar;
 
 /**
- * Cravatar images are served in a single size, so the `avatarSrcset` field must
- * not expose the srcset of an uploaded avatar (or of another driver) when a
- * Cravatar is being used.
+ * Cravatar images are served at multiple pixel densities, so the `avatarSrcset`
+ * field must be replaced along with `avatarUrl`; otherwise the browser would
+ * keep using the srcset of an uploaded avatar.
  */
 class AvatarSrcset
 {
@@ -27,14 +27,14 @@ class AvatarSrcset
     ) {
     }
 
-    public function __invoke(Attribute $field): Attribute
+    public function __invoke(Str $field): Str
     {
         return $field->get(function (User $user) {
             if ($this->cravatar->shouldUseFor($user)) {
-                return null;
+                return $this->cravatar->getSrcsetForUser($user);
             }
 
-            return $user->getAttribute('avatar_srcset');
+            return $user->avatar_srcset;
         });
     }
 }

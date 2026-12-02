@@ -9,6 +9,7 @@
         "flarum-webpack-config": "^3.1.1",
         "prettier": "^3.4.2",
         "typescript": "^5.9.3",
+        "typescript-coverage-report": "^2.1.2",
         "webpack": "^5.104.1",
         "webpack-cli": "^6.0.1"
     },
@@ -17,6 +18,9 @@
         "build": "webpack --mode production",
         "format": "prettier --write src",
         "format-check": "prettier --check src",
-        "check-typings": "tsc --noEmit --emitDeclarationOnly false"
+        "clean-typings": "node -e \"require('fs').rmSync('dist-typings',{recursive:true,force:true})\"",
+        "build-typings": "npm run clean-typings && tsc",
+        "check-typings": "tsc --noEmit --emitDeclarationOnly false",
+        "check-typings-coverage": "typescript-coverage-report"
     }
 }

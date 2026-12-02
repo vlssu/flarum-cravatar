@@ -5,11 +5,13 @@
   // server pick up core's global typings (dayjs, $, m, flarum...).
   "include": [
     "src/**/*",
-    "../vendor/flarum/core/js/dist-typings/@types/**/*",
-    "../../../vendor/flarum/core/js/dist-typings/@types/**/*"
+    "../vendor/*/*/js/dist-typings/@types/**/*",
+    "../../../vendor/*/*/js/dist-typings/@types/**/*"
   ],
   "compilerOptions": {
-    "rootDir": "./src",
+    // Only load the type packages the code imports. Others, such as the
+    // @types/node webpack brings along, use syntax older TypeScript can't read.
+    "types": [],
     "declarationDir": "./dist-typings",
     "moduleResolution": "bundler",
     "baseUrl": ".",

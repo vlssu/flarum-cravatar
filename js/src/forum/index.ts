@@ -5,6 +5,7 @@ import Icon from 'flarum/common/components/Icon';
 import AvatarEditor from 'flarum/forum/components/AvatarEditor';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type User from 'flarum/common/models/User';
+import type Mithril from 'mithril';
 
 export { default as extend } from './extend';
 
@@ -15,15 +16,13 @@ type CravatarUser = User & {
 };
 
 type CravatarAvatarEditor = AvatarEditor & {
-  attrs: {
-    user: CravatarUser;
-  };
   cravatarToggleLoading?: boolean;
 };
 
 app.initializers.add('vlssu-cravatar', () => {
-  extend(AvatarEditor.prototype, 'controlItems', function (this: CravatarAvatarEditor, items: ItemList<Mithril.Children>) {
-    const user = this.attrs.user;
+  extend(AvatarEditor.prototype, 'controlItems', function (items: ItemList<Mithril.Children>) {
+    const user = (this.attrs as { user: CravatarUser }).user;
+    const editor = this as CravatarAvatarEditor;
     const usesCravatar = user.cravatar?.() ?? false;
 
     if (usesCravatar) {
@@ -62,9 +61,9 @@ app.initializers.add('vlssu-cravatar', () => {
         {
           className: 'Button',
           icon: usesCravatar ? 'fas fa-upload' : 'fas fa-user-circle',
-          loading: this.cravatarToggleLoading,
+          loading: editor.cravatarToggleLoading,
           onclick: async () => {
-            this.cravatarToggleLoading = true;
+            editor.cravatarToggleLoading = true;
             m.redraw();
 
             try {
@@ -73,7 +72,7 @@ app.initializers.add('vlssu-cravatar', () => {
               // `avatarUrl` and `cravatar` attributes.
               await user.savePreferences({ 'vlssu-cravatar.use': !usesCravatar });
             } finally {
-              this.cravatarToggleLoading = false;
+              editor.cravatarToggleLoading = false;
               m.redraw();
             }
           },

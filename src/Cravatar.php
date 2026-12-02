@@ -18,6 +18,12 @@ use Flarum\User\User;
 class Cravatar
 {
     /**
+     * Pixel size for each pixel density, matching the 100/200/300px variants
+     * core generates for uploaded avatars.
+     */
+    public const SIZES = [1 => 100, 2 => 200, 3 => 300];
+
+    /**
      * Cravatar base url.
      */
     private string $publicBaseUrl = 'https://cravatar.cn/avatar/';
@@ -43,21 +49,37 @@ class Cravatar
         }
 
         // Otherwise fall back to the legacy behavior: use Cravatar when the user
-        // has no uploaded avatar, or when replacing uploaded avatars is enabled.
-        return ! $user->hasUploadedAvatar
+        // has no avatar, or when replacing uploaded avatars is enabled.
+        return empty($user->avatar_url)
             || (bool) $this->settings->get('vlssu-cravatar.replace-flarum-custom');
     }
 
     /**
      * Get the Cravatar url for the given user.
      */
-    public function forUser(User $user): string
+    public function forUser(User $user, int $size = self::SIZES[1]): string
     {
         if ((bool) $this->settings->get('vlssu-cravatar.proxy')) {
-            return $this->url->to('api')->route('vlssu.cravatar.image', ['id' => $user->id]);
+            $url = $this->url->to('api')->route('vlssu.cravatar.image', ['id' => $user->id]);
+
+            return $size === self::SIZES[1] ? $url : $url.'?'.http_build_query(['s' => $size]);
         }
 
-        return $this->buildUrl($user->email);
+        return $this->buildUrl($user->email, $size);
+    }
+
+    /**
+     * Get a HiDPI srcset of Cravatar urls for the given user.
+     */
+    public function getSrcsetForUser(User $user): string
+    {
+        $entries = [];
+
+        foreach (self::SIZES as $density => $size) {
+            $entries[] = $this->forUser($user, $size)." {$density}x";
+        }
+
+        return implode(', ', $entries);
     }
 
     /**
@@ -73,20 +95,20 @@ class Cravatar
     /**
      * Get the Cravatar url of a user, ignoring the proxy setting.
      */
-    public function getRemote(int $id): string
+    public function getRemote(int $id, int $size = self::SIZES[1]): string
     {
-        return $this->buildUrl(User::findOrFail($id)->email);
+        return $this->buildUrl(User::findOrFail($id)->email, $size);
     }
 
     /**
      * Build the remote Cravatar url for the given email address.
      */
-    public function buildUrl(string $email): string
+    public function buildUrl(string $email, int $size = self::SIZES[1]): string
     {
         $url = $this->publicBaseUrl;
         $url .= md5(strtolower(trim($email)));
         $url .= '.png';
-        $url .= $this->getUrlParameters();
+        $url .= $this->getUrlParameters($size);
 
         return $url;
     }
@@ -94,10 +116,10 @@ class Cravatar
     /**
      * Build the query string of the Cravatar url.
      */
-    private function getUrlParameters(): string
+    private function getUrlParameters(int $size): string
     {
         $build = array_filter([
-            's' => '100',
+            's' => (string) $size,
             'd' => $this->settings->get('vlssu-cravatar.default'),
             'r' => $this->settings->get('vlssu-cravatar.rating'),
             'forcedefault' => (bool) $this->settings->get('vlssu-cravatar.force-default') ? 'y' : null,
