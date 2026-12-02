@@ -2,14 +2,28 @@ import app from 'flarum/admin/app';
 import defaultOptions from '../common/utils/defaultOptions';
 import ratingOptions from '../common/utils/ratingOptions';
 
-app.initializers.add('vlssu/flarum-cravatar', () => {
-  app.extensionData
+app.initializers.add('vlssu-cravatar', () => {
+  app.registry
     .for('vlssu-cravatar')
     .registerSetting({
-      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.proxy.title'),
-      setting: 'vlssu-cravatar.proxy',
+      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.defaults.title'),
+      setting: 'vlssu-cravatar.default',
+      type: 'select',
+      options: defaultOptions(),
+      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.defaults.helptext'),
+    })
+    .registerSetting({
+      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.rating.title'),
+      setting: 'vlssu-cravatar.rating',
+      type: 'select',
+      options: ratingOptions(),
+      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.rating.helptext'),
+    })
+    .registerSetting({
+      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.force-default.title'),
+      setting: 'vlssu-cravatar.force-default',
       type: 'bool',
-      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.proxy.helptext'),
+      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.force-default.helptext'),
     })
     .registerSetting({
       label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.replace-flarum-custom.title'),
@@ -24,23 +38,9 @@ app.initializers.add('vlssu/flarum-cravatar', () => {
       help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.allow-user-toggle.helptext'),
     })
     .registerSetting({
-      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.defaults.title'),
-      setting: 'vlssu-cravatar.default',
-      type: 'select',
-      options: defaultOptions(),
-      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.defaults.helptext'),
-    })
-    .registerSetting({
-      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.force-default.title'),
-      setting: 'vlssu-cravatar.force-default',
+      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.proxy.title'),
+      setting: 'vlssu-cravatar.proxy',
       type: 'bool',
-      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.force-default.helptext'),
-    })
-    .registerSetting({
-      label: app.translator.trans('vlssu-flarum-cravatar.admin.settings.rating.title'),
-      setting: 'vlssu-cravatar.rating',
-      type: 'select',
-      options: ratingOptions(),
-      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.rating.helptext'),
+      help: app.translator.trans('vlssu-flarum-cravatar.admin.settings.proxy.helptext'),
     });
 });

@@ -3,7 +3,7 @@
 /*
  * This file is part of vlssu/flarum-cravatar.
  *
- * Copyright (c) 2018 - 2022 Vlssu.
+ * Copyright (c) 2018 - 2026 Vlssu.
  *
  * For the full copyright and license information, please view the LICENSE.md
  * file that was distributed with this source code.
@@ -19,17 +19,8 @@ class Cravatar
 {
     /**
      * Cravatar base url.
-     *
-     * @var string
      */
     private string $publicBaseUrl = 'https://cravatar.cn/avatar/';
-
-    /**
-     * Email address to check.
-     *
-     * @var string
-     */
-    private string $email;
 
     private SettingsRepositoryInterface $settings;
 
@@ -42,125 +33,76 @@ class Cravatar
     }
 
     /**
-     * Get the cravatar for the given user id.
-     *
-     * @param int $id
-     *
-     * @return string
+     * Whether the given user should be displayed with a Cravatar.
      */
-    public function getForUser(int $id): string
+    public function shouldUseFor(User $user): bool
     {
-        $user = User::findOrFail($id);
+        if ((bool) $this->settings->get('vlssu-cravatar.allow-user-toggle')) {
+            // When user toggling is allowed, the user's own choice wins.
+            return (bool) $user->getPreference('vlssu-cravatar.use', true);
+        }
 
+        // Otherwise fall back to the legacy behavior: use Cravatar when the user
+        // has no uploaded avatar, or when replacing uploaded avatars is enabled.
+        return ! $user->hasUploadedAvatar
+            || (bool) $this->settings->get('vlssu-cravatar.replace-flarum-custom');
+    }
+
+    /**
+     * Get the Cravatar url for the given user.
+     */
+    public function forUser(User $user): string
+    {
         if ((bool) $this->settings->get('vlssu-cravatar.proxy')) {
             return $this->url->to('api')->route('vlssu.cravatar.image', ['id' => $user->id]);
         }
 
-        $this->email = $user->email;
-
-        return $this->buildUrl();
+        return $this->buildUrl($user->email);
     }
 
     /**
-     * Get the cravatar directly from cravatar.cn.
+     * Get the Cravatar url for the given user id.
      *
-     * @param int $id
-     *
-     * @return string
+     * @deprecated Use forUser() instead, it doesn't need an extra query.
+     */
+    public function getForUser(int $id): string
+    {
+        return $this->forUser(User::findOrFail($id));
+    }
+
+    /**
+     * Get the Cravatar url of a user, ignoring the proxy setting.
      */
     public function getRemote(int $id): string
     {
-        $user = User::findOrFail($id);
-
-        $this->email = $user->email;
-
-        return $this->buildUrl();
+        return $this->buildUrl(User::findOrFail($id)->email);
     }
 
     /**
-     * Helper function to md5 hash the email address.
-     *
-     * @return string
+     * Build the remote Cravatar url for the given email address.
      */
-    private function hashEmail(): string
-    {
-        return md5(strtolower(trim($this->email)));
-    }
-
-    /**
-     * @return string
-     */
-    private function getExtension(): string
-    {
-        return '.png';
-    }
-
-    /**
-     * @return string
-     */
-    private function buildUrl(): string
+    public function buildUrl(string $email): string
     {
         $url = $this->publicBaseUrl;
-        $url .= $this->hashEmail();
-        $url .= $this->getExtension();
+        $url .= md5(strtolower(trim($email)));
+        $url .= '.png';
         $url .= $this->getUrlParameters();
 
         return $url;
     }
 
     /**
-     * @return string
+     * Build the query string of the Cravatar url.
      */
     private function getUrlParameters(): string
     {
-        $build = [];
-
-        foreach (get_class_methods($this) as $method) {
-            if (substr($method, -strlen('Parameter')) !== 'Parameter') {
-                continue;
-            }
-
-            if ($called = call_user_func([$this, $method])) {
-                $build = array_replace($build, $called);
-            }
-        }
+        $build = array_filter([
+            's' => '100',
+            'd' => $this->settings->get('vlssu-cravatar.default'),
+            'r' => $this->settings->get('vlssu-cravatar.rating'),
+            'forcedefault' => (bool) $this->settings->get('vlssu-cravatar.force-default') ? 'y' : null,
+        ]);
 
         return '?'.http_build_query($build);
-    }
-
-    /**
-     * @return array
-     */
-    private function sizeParameter(): array
-    {
-        return ['s' => '100'];
-    }
-
-    /**
-     * @return array
-     */
-    private function defaultParameter(): array
-    {
-        return ['d' => $this->settings->get('vlssu-cravatar.default')];
-    }
-
-    /**
-     * @return array
-     */
-    private function ratingParameter(): array
-    {
-        return ['r' => $this->settings->get('vlssu-cravatar.rating')];
-    }
-
-    /**
-     * @return array|null
-     */
-    private function forceDefaultParameter()
-    {
-        if ((bool) $this->settings->get('vlssu-cravatar.force-default')) {
-            return ['forcedefault' => 'y'];
-        }
-
-        return null;
     }
 }

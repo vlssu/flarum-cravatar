@@ -1,3 +1,5 @@
-vendor
-composer.lock
-node_modules
+/vendor/
+/js/node_modules/
+/js/dist-typings/
+.idea/
+.DS_Store

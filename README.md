@@ -7,8 +7,17 @@
 
 ![Extiverse](https://extiverse.com/extension/vlssu/flarum-cravatar/open-graph-image)
 
-[Flarum](http://flarum.org) 扩展。将 [cravatar](https://cravatar.cn/) 头像添加到您的论坛。  
+[Flarum](http://flarum.org) 扩展。将 [cravatar](https://cravatar.cn/) 头像添加到您的论坛。
 修改自 [ianm/gravatar](https://discuss.flarum.org/d/27930-gravatar)。
+
+### 版本对应关系
+
+| 扩展版本 | 支持的 Flarum 版本 |
+| --- | --- |
+| `1.x` | Flarum 2.0+ |
+| `0.3.x` 及更早 | Flarum 1.x |
+
+从 `0.3.x` 升级到 `1.x`（即从 Flarum 1.x 升级到 Flarum 2.0）属于大版本变更，请参照 Flarum 官方升级文档操作。
 
 ### 特点
 

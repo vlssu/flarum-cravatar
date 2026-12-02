@@ -18,7 +18,6 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Psr7\Response;
 use Vlssu\Cravatar\Exceptions\CravatarNotFoundException;
 use Vlssu\Cravatar\Cravatar;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -51,7 +50,7 @@ class GetCravatarImageController implements RequestHandlerInterface
             throw new RouteNotFoundException();
         }
 
-        $id = Arr::get($request->getQueryParams(), 'id');
+        $id = (int) $request->getAttribute('id');
 
         $cravatarurl = $this->cravatar->getRemote($id);
 
